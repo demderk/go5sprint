@@ -1,6 +1,7 @@
 package spentenergy
 
 import (
+	"go5sprint/internal/apperrors"
 	"time"
 )
 
@@ -13,17 +14,47 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	cal, err := RunningSpentCalories(steps, weight, height, duration)
+	if err != nil {
+		return 0, err
+	}
+
+	return cal * walkingCaloriesCoefficient, nil
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if steps <= 0 {
+		return 0, apperrors.ErrZeroSteps
+	}
+	if weight <= 0 {
+		return 0, apperrors.ErrZeroWeight
+	}
+	if height <= 0 {
+		return 0, apperrors.ErrZeroHeigth
+	}
+	if duration <= 0 {
+		return 0, apperrors.ErrZeroDuration
+	}
+
+	speedAvg := MeanSpeed(steps, height, duration)
+	durationInMinutes := duration.Minutes()
+
+	calories := (weight * speedAvg * durationInMinutes) / minInH
+
+	return calories, nil
 }
 
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+	if duration <= 0 {
+		return 0
+	}
+
+	totalDistance := Distance(steps, height)
+	return totalDistance / duration.Hours()
 }
 
 func Distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+	stepLength := stepLengthCoefficient * height
+	pathLength := stepLength * float64(steps)
+	return pathLength / mInKm
 }
